@@ -1,7 +1,5 @@
 package com.abhi.inventory.model;
 
-import com.abhi.inventory.service.ProductService;
-
 import java.util.HashMap;
 import java.util.Map;
 

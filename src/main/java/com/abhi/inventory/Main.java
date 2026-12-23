@@ -5,7 +5,6 @@ import com.abhi.inventory.model.Product;
 import com.abhi.inventory.model.ProductStatus;
 import com.abhi.inventory.service.ProductService;
 
-import java.time.Instant;
 import java.util.*;
 
 import static java.lang.System.exit;
@@ -163,9 +162,9 @@ public class Main {
                             1. View Product List
                             2. Add to cart
                             0. Exit
-                            
-                            Select the preferred option: 
-                        """);
+                           \s
+                            Select the preferred option:\s
+                       \s""");
                         subMenuChoice = acceptIntInput(scanner, Set.of(1, 2, 0));
                         if(subMenuChoice == 1){
                             displayResult(productService.filterProducts(ProductStatus.ACTIVE));
@@ -189,7 +188,7 @@ public class Main {
                     break;
 
                 case 6:
-                    if(false){
+                    if(cart.isEmpty()){
                         try{
                             Map<String, Double> checkoutResult = productService.checkoutProducts(cart);
                             displayCheckoutResult(checkoutResult, productService);
