@@ -156,6 +156,51 @@ public class Main {
                     break;
 
                 case 5:
+                    while (true) {
+                        System.out.println("""
+                                     === Register Menu ===
+                                     1. View Cart
+                                     2. Remove item from Cart
+                                     3. Clear Cart
+                                     0. Exit
+                                    \s
+                                     Select the preferred option:\s
+                                \s""");
+                        subMenuChoice = acceptIntInput(scanner, Set.of(1, 2, 3, 0));
+                        if(subMenuChoice == 0){
+                            break;
+                        }
+                        if(subMenuChoice == 1){
+
+                            displayCartItems(cart.viewItems(), productService.viewAllProducts());
+                        }
+                        if(subMenuChoice == 2){
+                            System.out.println("Enter product Id to remove: ");
+                            String productID = scanner.nextLine();
+                            if(cart.viewItems().containsKey(productID)){
+                                cart.removeItem(productID);
+                                System.out.println("Product removed successfully!");
+                            }
+                            else {
+                                System.out.println("Product not in cart.");
+                            }
+                        }
+                        if(subMenuChoice == 3){
+                            System.out.println("Do you want to clear the entire cart?(Y/n) \nNote: This action cannot be reversed.");
+                            String choice = scanner.nextLine();
+                            if(choice.toLowerCase(Locale.ROOT).equals("y")) {
+                                cart.clear();
+                                System.out.println("Cart cleared successfully.");
+                            } else if (choice.toLowerCase(Locale.ROOT).equals("n")) {
+                                System.out.println("Action cancelled");
+                            } else {
+                                System.out.println("Invalid option.");
+                            }
+                        }
+                    }
+                    break;
+
+                case 6:
                     while (true){
                         System.out.println("""
                             === Register Menu ===
@@ -187,7 +232,7 @@ public class Main {
                     }
                     break;
 
-                case 6:
+                case 7:
                     if(cart.isEmpty()){
                         try{
                             Map<String, Double> checkoutResult = productService.checkoutProducts(cart);
@@ -245,8 +290,9 @@ public class Main {
                 2. View Current Stock
                 3. View Products
                 4. Search Product
-                5. Add Items to cart
-                6. Checkout
+                5. View Cart
+                6. Add Items to cart
+                7. Checkout
                 0. Exit
                 """);
     }
@@ -287,20 +333,47 @@ public class Main {
             }
             System.out.println("Products found: " + result.size());
         }
+        System.out.println("List empty");
     }
 
-    public static void displayCheckoutResult(Map<String, Double> result, ProductService productService){
+    public static void displayCartItems(Map<String, Integer> cart, Map<String, Product> catalogue){
+        System.out.println("=== Cart Information ===");
+        if (!cart.isEmpty()) {
+            System.out.printf("%-8s %-15s %-15s %10s %7s%n %10s",
+                    "ID", "Name", "Category", "Price", "Qty", "Sub total");
+            System.out.println("-".repeat(70));
+            for (String productId : cart.keySet()) {
+                Product item = catalogue.get(productId);
+                System.out.printf("%-8s %-15s %-15s %10.2f %7d %10.2f%n",
+                        productId,
+                        item.getName(),
+                        item.getCategory(),
+                        item.getPrice(),
+                        cart.get(productId),
+                        cart.get(productId) * item.getPrice());
+
+            }
+            System.out.println("-".repeat(70));
+            }
+            System.out.println("-".repeat(70));
+            System.out.println("Products found: " + cart.size());
+        }
+
+    public static void displayCheckoutResult(
+            Map<String, Double> result,
+            ProductService productService) {
+
         System.out.println("""
                 Checkout Successful!
-                
+
                 Product Details:
                 ===============================================
                 """);
 
-        for (String item : result.keySet()){
-            System.out.printf("""
-                    %s   -   %2f
-                    %n""", productService.searchProductById(item).getName(), result.get(item));
+        for (String item : result.keySet()) {
+            System.out.printf("%-25s %10.2f%n",
+                    productService.searchProductById(item).getName(),
+                    result.get(item));
         }
     }
 
