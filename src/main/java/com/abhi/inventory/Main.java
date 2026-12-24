@@ -4,17 +4,34 @@ import com.abhi.inventory.model.Cart;
 import com.abhi.inventory.model.Product;
 import com.abhi.inventory.model.ProductStatus;
 import com.abhi.inventory.service.ProductService;
+import persistence.ProductRepository;
 
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.*;
 
 import static java.lang.System.exit;
 
 public class Main {
     public static void main(String[] args) {
+        ProductService productService;
+        try {
+            ProductRepository productRepository =
+                    new ProductRepository(
+                            Path.of("data", "productCatalog.csv")
+                    );
+
+            productService = new ProductService(productRepository);
+
+        } catch (IOException e) {
+            System.err.println(
+                    "Failed to initialize inventory: " + e.getMessage()
+            );
+            return;
+        }
         Scanner scanner = new Scanner(System.in);
         int mainMenuChoice;
         int subMenuChoice;
-        ProductService productService = new ProductService();
         Cart cart = new Cart();
 
         System.out.println("Starting Inventory Management System");
@@ -26,19 +43,19 @@ public class Main {
             switch (mainMenuChoice){
                 case 1:
                     while (true){
-                        System.out.println("Enter Product ID: ");
+                        System.out.print("Enter Product ID: ");
                         String id = scanner.nextLine();
-                        System.out.println("Enter Product Name: ");
+                        System.out.print("Enter Product Name: ");
                         String name = scanner.nextLine();
-                        System.out.println("Enter Product Description: ");
+                        System.out.print("Enter Product Description: ");
                         String desc = scanner.nextLine();
-                        System.out.println("Enter Product Category: ");
+                        System.out.print("Enter Product Category: ");
                         String category = scanner.nextLine();
-                        System.out.println("Enter Product Price: ");
+                        System.out.print("Enter Product Price: ");
                         String price = scanner.nextLine();
-                        System.out.println("Enter Product Quantity: ");
+                        System.out.print("Enter Product Quantity: ");
                         String quantity = scanner.nextLine();
-                        System.out.println("Enter minimum product availability: ");
+                        System.out.print("Enter minimum product availability: ");
                         String qtyThreshold = scanner.nextLine();
 
                         try {
@@ -48,7 +65,7 @@ public class Main {
                             System.out.println(e.getMessage());
                         }
 
-                        System.out.println("Add another product? (Y/n): ");
+                        System.out.print("Add another product? (Y/n): ");
                         String next = scanner.nextLine();
                         if (!next.equalsIgnoreCase("Y")) {
                             break;
@@ -64,9 +81,9 @@ public class Main {
                     }
 
                     if(subMenuChoice == 2) {
-                        System.out.println("Enter Product Id: ");
+                        System.out.print("Enter Product Id: ");
                         String id = scanner.nextLine();
-                        System.out.println("Enter updated Quantity: ");
+                        System.out.print("Enter updated Quantity: ");
                         String quantity = scanner.nextLine();
 
                         try {
@@ -131,7 +148,7 @@ public class Main {
                     searchProductMenu();
                     subMenuChoice = acceptIntInput(scanner, Set.of(1, 2, 0));
                     if(subMenuChoice == 1){
-                        System.out.println("Enter Product Id: ");
+                        System.out.print("Enter Product Id: ");
                         String id = scanner.nextLine();
                         try {
                             viewProductInfo(productService.searchProductById(id));
@@ -148,7 +165,7 @@ public class Main {
                                     viewProductInfo(item);
                                 }
                             }
-                            else { System.out.println("No Product Found"); }
+                            else { System.out.print("No Product Found"); }
                         } catch (IllegalArgumentException e){
                             System.out.println("Error: " + e.getMessage());
                         }
@@ -157,14 +174,13 @@ public class Main {
 
                 case 5:
                     while (true) {
-                        System.out.println("""
+                        System.out.print("""
                                      === Register Menu ===
                                      1. View Cart
                                      2. Remove item from Cart
                                      3. Clear Cart
                                      0. Exit
                                     \s
-                                     Select the preferred option:\s
                                 \s""");
                         subMenuChoice = acceptIntInput(scanner, Set.of(1, 2, 3, 0));
                         if(subMenuChoice == 0){
@@ -175,18 +191,18 @@ public class Main {
                             displayCartItems(cart.viewItems(), productService.viewAllProducts());
                         }
                         if(subMenuChoice == 2){
-                            System.out.println("Enter product Id to remove: ");
+                            System.out.print("Enter product Id to remove: ");
                             String productID = scanner.nextLine();
                             if(cart.viewItems().containsKey(productID)){
                                 cart.removeItem(productID);
-                                System.out.println("Product removed successfully!");
+                                System.out.print("Product removed successfully!");
                             }
                             else {
                                 System.out.println("Product not in cart.");
                             }
                         }
                         if(subMenuChoice == 3){
-                            System.out.println("Do you want to clear the entire cart?(Y/n) \nNote: This action cannot be reversed.");
+                            System.out.print("Do you want to clear the entire cart?(Y/n) \nNote: This action cannot be reversed.");
                             String choice = scanner.nextLine();
                             if(choice.toLowerCase(Locale.ROOT).equals("y")) {
                                 cart.clear();
@@ -202,7 +218,7 @@ public class Main {
 
                 case 6:
                     while (true){
-                        System.out.println("""
+                        System.out.print("""
                             === Register Menu ===
                             1. View Product List
                             2. Add to cart
@@ -215,9 +231,9 @@ public class Main {
                             displayResult(productService.filterProducts(ProductStatus.ACTIVE));
                         }
                         if(subMenuChoice == 2){
-                            System.out.println("Enter Product Id: ");
+                            System.out.print("Enter Product Id: ");
                             String id = scanner.nextLine();
-                            System.out.println("Enter quantity to purchase: ");
+                            System.out.print("Enter quantity to purchase: ");
                             String quantity = scanner.nextLine();
                             try {
                                 productService.addItemsToCart(cart, id, Integer.parseInt(quantity));
@@ -262,7 +278,7 @@ public class Main {
         String choice;
         int _choice;
         while(true){
-            try{System.out.println("Enter preferred option: ");
+            try{System.out.print("Enter preferred option: ");
                 choice = scanner.nextLine();
                 if(!choice.matches("[0-9]+")) {
                     throw new IllegalArgumentException(

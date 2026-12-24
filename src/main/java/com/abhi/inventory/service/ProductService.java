@@ -3,11 +3,21 @@ package com.abhi.inventory.service;
 import com.abhi.inventory.model.Cart;
 import com.abhi.inventory.model.Product;
 import com.abhi.inventory.model.ProductStatus;
+import persistence.ProductRepository;
 
+import java.io.IOException;
 import java.util.*;
 
 public class ProductService {
-    private final Map<String, Product> products = new HashMap<>();
+    private final ProductRepository productRepository;
+    private final Map<String, Product> products;
+
+    public ProductService(ProductRepository productRepository) throws IOException {
+        this.products = productRepository.loadProducts();
+        this.productRepository = productRepository;
+    }
+
+
 
     public void insertProduct(String id, String name, String desc, String category, double price, int quantity, int qtyThreshold){
         if(products.containsKey(id)) {

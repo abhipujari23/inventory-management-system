@@ -14,12 +14,23 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import org.junit.jupiter.api.io.TempDir;
+import java.nio.file.Path;
+import java.io.IOException;
+import persistence.ProductRepository;
+
 class ProductServiceTest {
+    @TempDir
+    Path tempDir;
+
     private ProductService productService;
 
     @BeforeEach
-    void setUp(){
-        productService = new ProductService();
+    void setUp() throws IOException{
+        ProductRepository repository = new ProductRepository(
+                tempDir.resolve("productCatalog.csv")
+        );
+        productService = new ProductService(repository);
         productService.insertProduct("P101", "Mouse", "Electronic Mouse", "Electronics", 25.40, 5, 1);
         productService.insertProduct("P102", "Keyboard", "Mechanical Keyboard", "Electronics", 30.50, 20, 5);
         productService.insertProduct("P103", "Monitor", "144Hz Monitor", "Electronics", 144.50, 100, 50);
